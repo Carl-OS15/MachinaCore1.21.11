@@ -16,6 +16,7 @@ import me.lyneira.MachinaCore.MachinaCore;
 import me.lyneira.MachinaCore.Multiverse;
 import me.lyneira.MachinaCore.block.BlockVector;
 import me.lyneira.MachinaCore.block.MachinaBlock;
+import org.bukkit.Material;
 
 /**
  * Represents all machinae in a world. This universal block store keeps track of
@@ -132,7 +133,7 @@ public class Universe {
             updateClearSet.remove(b);
 
             final Block block = b.getBlock(world);
-            final int typeId = block.getTypeId();
+            final Material typeId = block.getType();
             /*
              * Even if the block type is not modified, this is still necessary
              * in the case of a machina moving in the direction of a double
@@ -150,8 +151,9 @@ public class Universe {
                     e.printStackTrace();
                 }
             }
-            if (b.typeId != typeId || b.data != block.getData()) {
-                block.setTypeIdAndData(b.typeId, (byte) b.data, false);
+            if (b.typeId != typeId) {
+                // TODO: b.data (Ausrichtung/Zustand) wird hier noch nicht berücksichtigt - siehe Hinweis oben
+                block.setType(b.typeId);
             }
 
             final ItemStack[] contents = inventories[i];
@@ -171,7 +173,7 @@ public class Universe {
                 e.printStackTrace();
             }
         }
-        // Clear blocks that the machina left empty
+// Clear blocks that the machina left empty
         updateClearSet.forEach(clearRemovedVectors);
 
         return true;
@@ -179,7 +181,7 @@ public class Universe {
 
     /**
      * Removes a machina from the universe.
-     * 
+     *
      * @param machina
      *            The machina to remove
      */
@@ -211,7 +213,7 @@ public class Universe {
         @Override
         public boolean execute(BlockVector v) {
             final Block block = v.getBlock(world);
-            int typeId = block.getTypeId();
+            Material typeId = block.getType();
             if (BlockData.hasInventory(typeId)) {
                 try {
                     if (typeId == BlockData.chestId) {
@@ -224,7 +226,7 @@ public class Universe {
                     e.printStackTrace();
                 }
             }
-            block.setTypeIdAndData(0, (byte) 0, false);
+            block.setType(Material.AIR);
             return true;
         }
     };

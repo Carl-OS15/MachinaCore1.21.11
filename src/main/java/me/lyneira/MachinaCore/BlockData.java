@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import me.lyneira.MachinaCore.plugin.MPConfig;
 
 import org.bukkit.Material;
@@ -19,8 +22,7 @@ import org.bukkit.inventory.ItemStack;
  * @author Lyneira
  */
 public final class BlockData {
-    private static final int blockIdLimit = 256;
-    private static BlockData[] blockId = new BlockData[blockIdLimit];
+    private static Map<Material, BlockData> blockId = new EnumMap<>(Material.class);
     private static final Random generator = new Random();
     private static final BreakTime breakTimeInstant = new BreakTime(1);
     private static final BreakTime breakTimeNetherrack = new BreakTime(4);
@@ -29,8 +31,8 @@ public final class BlockData {
     private static final BreakTime breakTimeSlow = new BreakTime(20);
     private static final BreakTime breakTimeTough = new BreakTime(25);
     private static final BreakTime breakTimeObsidian = new BreakTime(220);
-    
-    public static final int chestId = Material.CHEST.getId();
+
+    public static final Material chestId = Material.CHEST;
 
     private static class BreakTime {
         int time;
@@ -47,40 +49,30 @@ public final class BlockData {
     /**
      * Returns the ItemStack that would result from a player breaking the given
      * Block with an appropriate tool.
-     * 
-     * @param location
-     *            The location where the block is being broken
+     *
+     * @param location The location where the block is being broken
      * @return The item stack resulting from the block break, or null if there
-     *         is no drop
+     * is no drop
      */
     public static final Collection<ItemStack> breakBlock(final Block block) {
         BlockData data;
-        int blockType = block.getTypeId();
-        if (blockType >= blockId.length || blockType < 0) {
+        Material blockType = block.getType();
+        data = blockId.get(blockType);
+        if (data == null) {
             return new ArrayList<ItemStack>(1);
         }
-        // Got a BlockMetaData, now determine what to drop
-        data = blockId[blockType];
-
         // Simplest case, ask bukkit
-        if (data.drop < 0) {
+        if (data.drop == null) {
             return block.getDrops();
         }
 
-        int item;
-        byte dataValue;
-        if (data.drop == 0) {
+        Material item;
+        if (data.drop == Material.AIR) {
             return null;
         } else {
             item = data.drop;
         }
-        // Determine if we should use the Block's data value or the predefined
-        // one
-        if (data.data < 0) {
-            dataValue = block.getData();
-        } else {
-            dataValue = (byte) data.data;
-        }
+
         // Determine drop amount
         int amount;
         if (data.dropRandom > 0) {
@@ -90,7 +82,7 @@ public final class BlockData {
         }
         if (amount > 0) {
             List<ItemStack> drop = new ArrayList<ItemStack>(1);
-            drop.add(new ItemStack(item, amount, (short) 0, Byte.valueOf(dataValue)));
+            drop.add(new ItemStack(item, amount));
             return drop;
         } else {
             return new ArrayList<ItemStack>(1);
@@ -118,7 +110,7 @@ public final class BlockData {
      * means nothing will be dropped. A negative value means the block will be
      * broken as if a player had dug it.
      */
-    private int drop = -1;
+    private Material drop = null;
 
     /**
      * Metadata of the item to be dropped. A negative value means the broken
@@ -151,264 +143,168 @@ public final class BlockData {
     static {
         // The Big Scary Static Init of Everything Block Related...
 
-        set(Material.STONE.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.GRASS.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.DIRT.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.COBBLESTONE.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.WOOD.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.SAPLING.getId()).drillable(true).attached(true);
-
-        set(Material.BEDROCK.getId()).solid(true);
-
-        set(Material.SAND.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.GRAVEL.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.GOLD_ORE.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.IRON_ORE.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.COAL_ORE.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.LOG.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.LEAVES.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.SPONGE.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.GLASS.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.LAPIS_ORE.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.LAPIS_BLOCK.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.DISPENSER.getId()).solid(true).inventory(true);
-
-        set(Material.SANDSTONE.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.NOTE_BLOCK.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.POWERED_RAIL.getId()).drillable(true).attached(true);
-
-        set(Material.DETECTOR_RAIL.getId()).drillable(true).attached(true);
-
-        set(Material.PISTON_STICKY_BASE.getId()).solid(true);
-
-        set(Material.WEB.getId()).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.LONG_GRASS.getId()).drillable(true).attached(true);
-
-        set(Material.DEAD_BUSH.getId()).drillable(true).attached(true);
-
-        set(Material.PISTON_BASE.getId()).solid(true);
-
-        set(Material.PISTON_EXTENSION.getId()).solid(true);
-
-        set(Material.WOOL.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.YELLOW_FLOWER.getId()).drillable(true).attached(true);
-
-        set(Material.RED_ROSE.getId()).drillable(true).attached(true);
-
-        set(Material.BROWN_MUSHROOM.getId()).drillable(true).attached(true);
-
-        set(Material.RED_MUSHROOM.getId()).drillable(true).attached(true);
-
-        set(Material.GOLD_BLOCK.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.IRON_BLOCK.getId()).solid(true).drillable(true).drillTime(breakTimeTough);
-
-        set(Material.DOUBLE_STEP.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.STEP.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.BRICK.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.TNT.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.BOOKSHELF.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.MOSSY_COBBLESTONE.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.OBSIDIAN.getId()).solid(true).drillable(true).drillTime(breakTimeObsidian);
-
-        set(Material.TORCH.getId()).drillable(true).attached(true);
-
-        set(Material.FIRE.getId()).drillable(true);
-
-        set(Material.MOB_SPAWNER.getId()).solid(true);
-
-        set(Material.WOOD_STAIRS.getId()).drillable(true).solid(true).drillTime(breakTimeMedium);
-
-        set(Material.CHEST.getId()).solid(true).inventory(true);
-
-        set(Material.REDSTONE_WIRE.getId()).drillable(true).attached(true);
-
-        set(Material.DIAMOND_ORE.getId()).drillable(true).solid(true).drillTime(breakTimeSlow);
-
-        set(Material.DIAMOND_BLOCK.getId()).drillable(true).solid(true).drillTime(breakTimeTough);
-
-        set(Material.WORKBENCH.getId()).drillable(true).solid(true).drillTime(breakTimeMedium);
-
-        set(Material.CROPS.getId()).drillable(true).attached(true);
-
-        set(Material.SOIL.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.FURNACE.getId()).solid(true).inventory(true);
-
-        set(Material.BURNING_FURNACE.getId()).solid(true).inventory(true);
-
-        set(Material.SIGN_POST.getId()).drillable(true).attached(true).drillTime(breakTimeMedium);
-
-        set(Material.WOODEN_DOOR.getId()).attached(true);
-
-        set(Material.LADDER.getId()).drillable(true).attached(true).drillTime(breakTimeMedium);
-
-        set(Material.RAILS.getId()).drillable(true).attached(true).drillTime(breakTimeMedium);
-
-        set(Material.COBBLESTONE_STAIRS.getId()).drillable(true).solid(true).drillTime(breakTimeMedium);
-
-        set(Material.WALL_SIGN.getId()).drillable(true).attached(true).drillTime(breakTimeMedium);
-
-        set(Material.LEVER.getId()).drillable(true).attached(true).drillTime(breakTimeMedium);
-
-        set(Material.STONE_PLATE.getId()).drillable(true).attached(true).drillTime(breakTimeMedium);
-
-        set(Material.IRON_DOOR_BLOCK.getId()).attached(true);
-
-        set(Material.WOOD_PLATE.getId()).drillable(true).attached(true).drillTime(breakTimeMedium);
-
-        set(Material.REDSTONE_ORE.getId()).drillable(true).solid(true).drillTime(breakTimeSlow);
-
-        set(Material.GLOWING_REDSTONE_ORE.getId()).drillable(true).solid(true).drillTime(breakTimeSlow);
-
-        set(Material.REDSTONE_TORCH_OFF.getId()).drillable(true).attached(true);
-
-        set(Material.REDSTONE_TORCH_ON.getId()).drillable(true).attached(true);
-
-        set(Material.STONE_BUTTON.getId()).drillable(true).attached(true).drillTime(breakTimeMedium);
-
-        set(Material.SNOW.getId()).drillable(true).attached(true);
-
-        set(Material.ICE.getId()).drillable(true).solid(true).drillTime(breakTimeMedium);
-
-        set(Material.SNOW_BLOCK.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.STONE).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.GRASS_BLOCK).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.DIRT).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.COBBLESTONE).solid(true).drillable(true).drillTime(breakTimeMedium);
+
+        // WOOD (planks) - alle sechs Holzarten
+        set(Material.OAK_PLANKS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.SPRUCE_PLANKS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.BIRCH_PLANKS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.JUNGLE_PLANKS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.ACACIA_PLANKS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.DARK_OAK_PLANKS).solid(true).drillable(true).drillTime(breakTimeMedium);
+
+        set(Material.OAK_SAPLING).drillable(true).attached(true);
+        set(Material.BEDROCK).solid(true);
+        set(Material.SAND).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.GRAVEL).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.GOLD_ORE).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.IRON_ORE).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.COAL_ORE).solid(true).drillable(true).drillTime(breakTimeSlow);
+
+        // LOG - alle sechs Holzarten
+        set(Material.OAK_LOG).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.SPRUCE_LOG).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.BIRCH_LOG).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.JUNGLE_LOG).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.ACACIA_LOG).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.DARK_OAK_LOG).solid(true).drillable(true).drillTime(breakTimeMedium);
+
+        set(Material.OAK_LEAVES).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.SPONGE).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.GLASS).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.LAPIS_ORE).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.LAPIS_BLOCK).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.DISPENSER).solid(true).inventory(true);
+        set(Material.SANDSTONE).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.NOTE_BLOCK).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.POWERED_RAIL).drillable(true).attached(true);
+        set(Material.DETECTOR_RAIL).drillable(true).attached(true);
+        set(Material.STICKY_PISTON).solid(true);
+        set(Material.COBWEB).drillable(true).drillTime(breakTimeMedium);
+        set(Material.SHORT_GRASS).drillable(true).attached(true);
+        // TODO: FERN ggf. separat ergänzen, falls Maschinen das erkennen sollen
+        set(Material.DEAD_BUSH).drillable(true).attached(true);
+        set(Material.PISTON).solid(true);
+        set(Material.PISTON_HEAD).solid(true);
+        set(Material.WHITE_WOOL).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.DANDELION).drillable(true).attached(true);
+        set(Material.POPPY).drillable(true).attached(true);
+        set(Material.BROWN_MUSHROOM).drillable(true).attached(true);
+        set(Material.RED_MUSHROOM).drillable(true).attached(true);
+        set(Material.GOLD_BLOCK).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.IRON_BLOCK).solid(true).drillable(true).drillTime(breakTimeTough);
+
+        // Slabs: DOUBLE_STEP und STEP hatten identische Werte -> ein Eintrag reicht
+        set(Material.SMOOTH_STONE_SLAB).solid(true).drillable(true).drillTime(breakTimeMedium);
+
+        set(Material.BRICKS).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.TNT).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.BOOKSHELF).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.MOSSY_COBBLESTONE).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.OBSIDIAN).solid(true).drillable(true).drillTime(breakTimeObsidian);
+        set(Material.TORCH).drillable(true).attached(true);
+        set(Material.FIRE).drillable(true);
+        set(Material.SPAWNER).solid(true);
+        set(Material.OAK_STAIRS).drillable(true).solid(true).drillTime(breakTimeMedium);
+        set(Material.CHEST).solid(true).inventory(true);
+        set(Material.REDSTONE_WIRE).drillable(true).attached(true);
+        set(Material.DIAMOND_ORE).drillable(true).solid(true).drillTime(breakTimeSlow);
+        set(Material.DIAMOND_BLOCK).drillable(true).solid(true).drillTime(breakTimeTough);
+        set(Material.CRAFTING_TABLE).drillable(true).solid(true).drillTime(breakTimeMedium);
+        set(Material.WHEAT).drillable(true).attached(true);
+        set(Material.FARMLAND).drillable(true).solid(true).drillTime(breakTimeFast);
+
+        // FURNACE / BURNING_FURNACE hatten identische Werte -> ein Eintrag reicht
+        set(Material.FURNACE).solid(true).inventory(true);
+
+        set(Material.OAK_SIGN).drillable(true).attached(true).drillTime(breakTimeMedium);
+        set(Material.OAK_DOOR).attached(true);
+        set(Material.LADDER).drillable(true).attached(true).drillTime(breakTimeMedium);
+        set(Material.RAIL).drillable(true).attached(true).drillTime(breakTimeMedium);
+        set(Material.COBBLESTONE_STAIRS).drillable(true).solid(true).drillTime(breakTimeMedium);
+        set(Material.OAK_WALL_SIGN).drillable(true).attached(true).drillTime(breakTimeMedium);
+        set(Material.LEVER).drillable(true).attached(true).drillTime(breakTimeMedium);
+        set(Material.STONE_PRESSURE_PLATE).drillable(true).attached(true).drillTime(breakTimeMedium);
+        set(Material.IRON_DOOR).attached(true);
+        set(Material.OAK_PRESSURE_PLATE).drillable(true).attached(true).drillTime(breakTimeMedium);
+
+        // REDSTONE_ORE / GLOWING_REDSTONE_ORE identisch -> ein Eintrag reicht
+        set(Material.REDSTONE_ORE).drillable(true).solid(true).drillTime(breakTimeSlow);
+
+        // REDSTONE_TORCH_OFF / _ON identisch -> ein Eintrag reicht
+        set(Material.REDSTONE_TORCH).drillable(true).attached(true);
+
+        set(Material.STONE_BUTTON).drillable(true).attached(true).drillTime(breakTimeMedium);
+        set(Material.SNOW).drillable(true).attached(true);
+        set(Material.ICE).drillable(true).solid(true).drillTime(breakTimeMedium);
+        set(Material.SNOW_BLOCK).drillable(true).solid(true).drillTime(breakTimeFast);
 
         // Cactus non-solid for the benefit of builder machina
-        set(Material.CACTUS.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
+        set(Material.CACTUS).drillable(true).attached(true).drillTime(breakTimeFast);
 
-        set(Material.CLAY.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.CLAY).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.SUGAR_CANE).drillable(true).attached(true).drillTime(breakTimeFast);
+        set(Material.JUKEBOX).solid(true);
+        set(Material.OAK_FENCE).drillable(true).solid(true).drillTime(breakTimeMedium);
+        set(Material.PUMPKIN).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.NETHERRACK).drillable(true).solid(true).drillTime(breakTimeNetherrack);
+        set(Material.SOUL_SAND).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.GLOWSTONE).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.JACK_O_LANTERN).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.CAKE).drillable(true).attached(true).drillTime(breakTimeFast);
 
-        set(Material.SUGAR_CANE_BLOCK.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
+        // DIODE_BLOCK_OFF / _ON identisch -> ein Eintrag reicht
+        set(Material.REPEATER).drillable(true).attached(true);
 
-        set(Material.JUKEBOX.getId()).solid(true);
+        // LOCKED_CHEST existiert nicht mehr (wurde komplett entfernt), daher weggelassen
 
-        set(Material.FENCE.getId()).drillable(true).solid(true).drillTime(breakTimeMedium);
+        set(Material.OAK_TRAPDOOR).drillable(true).attached(true).drillTime(breakTimeFast);
+        set(Material.INFESTED_STONE).drillable(true).solid(true).drillTime(breakTimeMedium);
+        set(Material.STONE_BRICKS).drillable(true).solid(true).drillTime(breakTimeSlow);
+        set(Material.BROWN_MUSHROOM_BLOCK).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.RED_MUSHROOM_BLOCK).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.IRON_BARS).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.GLASS_PANE).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.MELON).drillable(true).solid(true).drillTime(breakTimeFast);
+        set(Material.PUMPKIN_STEM).drillable(true).attached(true);
+        set(Material.MELON_STEM).drillable(true).attached(true);
+        set(Material.VINE).drillable(true).attached(true).drillTime(breakTimeFast);
+        set(Material.OAK_FENCE_GATE).drillable(true).solid(true).drillTime(breakTimeMedium);
+        set(Material.BRICK_STAIRS).drillable(true).solid(true).drillTime(breakTimeSlow);
+        set(Material.STONE_BRICK_STAIRS).drillable(true).solid(true).drillTime(breakTimeSlow);
+        set(Material.MYCELIUM).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.LILY_PAD).drillable(true).drillTime(breakTimeFast);
+        set(Material.NETHER_BRICKS).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.NETHER_BRICK_FENCE).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.NETHER_BRICK_STAIRS).solid(true).drillable(true).drillTime(breakTimeSlow);
+        set(Material.NETHER_WART).drillable(true).drillTime(breakTimeFast);
+        set(Material.ENCHANTING_TABLE).solid(true).drillable(true).drillTime(breakTimeObsidian);
+        set(Material.BREWING_STAND).inventory(true);
+        set(Material.CAULDRON).drillable(true).drillTime(breakTimeSlow);
+        set(Material.END_STONE).solid(true).drillable(true).drillTime(breakTimeSlow);
 
-        set(Material.PUMPKIN.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
+        // REDSTONE_LAMP_OFF / _ON identisch -> ein Eintrag reicht
+        set(Material.REDSTONE_LAMP).solid(true).drillable(true).drillTime(breakTimeFast);
 
-        set(Material.NETHERRACK.getId()).drillable(true).solid(true).drillTime(breakTimeNetherrack);
+        // WOOD_DOUBLE_STEP / WOOD_STEP identisch -> ein Eintrag reicht
+        set(Material.OAK_SLAB).solid(true).drillable(true).drillTime(breakTimeMedium);
 
-        set(Material.SOUL_SAND.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.GLOWSTONE.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.JACK_O_LANTERN.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.CAKE_BLOCK.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
-
-        set(Material.DIODE_BLOCK_OFF.getId()).drillable(true).attached(true);
-
-        set(Material.DIODE_BLOCK_ON.getId()).drillable(true).attached(true);
-
-        set(Material.LOCKED_CHEST.getId()).solid(true);
-
-        set(Material.TRAP_DOOR.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
-
-        set(Material.MONSTER_EGGS.getId()).drillable(true).solid(true).drillTime(breakTimeMedium);
-
-        set(Material.SMOOTH_BRICK.getId()).drillable(true).solid(true).drillTime(breakTimeSlow);
-
-        set(Material.HUGE_MUSHROOM_1.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.HUGE_MUSHROOM_2.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.IRON_FENCE.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.THIN_GLASS.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.MELON_BLOCK.getId()).drillable(true).solid(true).drillTime(breakTimeFast);
-
-        set(Material.PUMPKIN_STEM.getId()).drillable(true).attached(true);
-
-        set(Material.MELON_STEM.getId()).drillable(true).attached(true);
-
-        set(Material.VINE.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
-
-        set(Material.FENCE_GATE.getId()).drillable(true).solid(true).drillTime(breakTimeMedium);
-
-        set(Material.BRICK_STAIRS.getId()).drillable(true).solid(true).drillTime(breakTimeSlow);
-
-        set(Material.SMOOTH_STAIRS.getId()).drillable(true).solid(true).drillTime(breakTimeSlow);
-
-        set(Material.MYCEL.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.WATER_LILY.getId()).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.NETHER_BRICK.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.NETHER_FENCE.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.NETHER_BRICK_STAIRS.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.NETHER_WARTS.getId()).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.ENCHANTMENT_TABLE.getId()).solid(true).drillable(true).drillTime(breakTimeObsidian);
-
-        set(Material.BREWING_STAND.getId()).inventory(true);
-
-        set(Material.CAULDRON.getId()).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.ENDER_STONE.getId()).solid(true).drillable(true).drillTime(breakTimeSlow);
-
-        set(Material.REDSTONE_LAMP_OFF.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.REDSTONE_LAMP_ON.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.WOOD_DOUBLE_STEP.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.WOOD_STEP.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.COCOA.getId()).solid(true).drillable(true).drillTime(breakTimeFast);
-
-        set(Material.SANDSTONE_STAIRS.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.EMERALD_ORE.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.EMERALD_BLOCK.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.SPRUCE_WOOD_STAIRS.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.BIRCH_WOOD_STAIRS.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.JUNGLE_WOOD_STAIRS.getId()).solid(true).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.COBBLE_WALL.getId()).drillable(true).drillTime(breakTimeMedium);
-
-        set(Material.FLOWER_POT.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
-
-        set(Material.CARROT.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
-
-        set(Material.POTATO.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
-
-        set(Material.WOOD_BUTTON.getId()).drillable(true).attached(true).drillTime(breakTimeFast);
-
-        set(Material.ANVIL.getId()).drillable(true).drillTime(breakTimeTough);
+        set(Material.COCOA).solid(true).drillable(true).drillTime(breakTimeFast);
+        set(Material.SANDSTONE_STAIRS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.EMERALD_ORE).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.EMERALD_BLOCK).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.SPRUCE_STAIRS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.BIRCH_STAIRS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.JUNGLE_STAIRS).solid(true).drillable(true).drillTime(breakTimeMedium);
+        set(Material.COBBLESTONE_WALL).drillable(true).drillTime(breakTimeMedium);
+        set(Material.FLOWER_POT).drillable(true).attached(true).drillTime(breakTimeFast);
+        set(Material.CARROTS).drillable(true).attached(true).drillTime(breakTimeFast);
+        set(Material.POTATOES).drillable(true).attached(true).drillTime(breakTimeFast);
+        set(Material.OAK_BUTTON).drillable(true).attached(true).drillTime(breakTimeFast);
+        set(Material.ANVIL).drillable(true).drillTime(breakTimeTough);
     }
 
     // Private setters to make the initialization look better.
@@ -421,17 +317,15 @@ public final class BlockData {
         this.drillable = value;
         return this;
     }
-
     private final BlockData drillTime(final BreakTime drillTime) {
         this.drillTime = drillTime;
         return this;
     }
 
-    private final BlockData drop(final int drop) {
+    private final BlockData drop(final Material drop) {
         this.drop = drop;
         return this;
     }
-
     private final BlockData data(final int data) {
         this.data = data;
         return this;
@@ -457,14 +351,8 @@ public final class BlockData {
         return this;
     }
 
-    private static final BlockData set(final int typeId) {
-        if (typeId >= blockId.length || typeId < 0)
-            return null;
-
-        if (blockId[typeId] == null)
-            blockId[typeId] = new BlockData();
-
-        return blockId[typeId];
+    private static final BlockData set(final Material material) {
+        return blockId.computeIfAbsent(material, m -> new BlockData());
     }
 
     static final void loadBlockConfiguration(ConfigurationSection configuration) {
@@ -478,16 +366,12 @@ public final class BlockData {
             if (configuration.isList(configItem)) {
                 if (configItem.equals("drill-block")) {
                     for (String s : configuration.getStringList(configItem)) {
-                        int typeId = MPConfig.parseTypeId(s, -1);
-                        if (typeId == -1) {
+                        Material material = Material.matchMaterial(s);
+                        if (material == null) {
                             MachinaCore.warning("MachinaCore: Could not parse block data for id: " + s);
                             continue;
                         }
-                        data = set(typeId);
-                        if (data == null) {
-                            MachinaCore.warning("MachinaCore: Given block data id invalid: " + s);
-                            continue;
-                        }
+                        data = set(material);
                         data.drillable(false);
                     }
                 }
@@ -497,17 +381,13 @@ public final class BlockData {
             if (!configuration.isConfigurationSection(configItem))
                 continue;
 
-            int typeId = MPConfig.parseTypeId(configItem, -1);
-            if (typeId == -1) {
+            Material material = Material.matchMaterial(configItem);
+            if (material == null) {
                 MachinaCore.warning("MachinaCore: Could not parse block data for id: " + configItem);
                 continue;
             }
 
-            data = set(typeId);
-            if (data == null) {
-                MachinaCore.warning("MachinaCore: Given block data id invalid: " + configItem);
-                continue;
-            }
+            data = set(material);
 
             ConfigurationSection blockSection = configuration.getConfigurationSection(configItem);
 
@@ -534,13 +414,13 @@ public final class BlockData {
                     data.drillTime(new BreakTime(Math.max(blockSection.getInt("drillTime", 1), 1)));
                 }
             }
-            String dropMaterial = blockSection.getString("drop");
-            if (dropMaterial != null) {
-                int i = MPConfig.parseTypeId(dropMaterial, -2);
-                if (typeId < -1) {
-                    MachinaCore.warning("MachinaCore: Could not parse block data for id: " + dropMaterial);
+            String dropMaterialName = blockSection.getString("drop");
+            if (dropMaterialName != null) {
+                Material dropMaterial = Material.matchMaterial(dropMaterialName);
+                if (dropMaterial == null) {
+                    MachinaCore.warning("MachinaCore: Could not parse block data for id: " + dropMaterialName);
                 } else {
-                    data.drop(i);
+                    data.drop(dropMaterial);
                 }
             }
 
@@ -565,15 +445,12 @@ public final class BlockData {
 
     /**
      * Returns true if the given block type is solid.
-     * 
-     * @param typeId
-     *            The block id to check
+     *
+     * @param typeId The block id to check
      * @return True if the block type is solid
      */
-    public static final boolean isSolid(final int typeId) {
-        if (typeId >= blockId.length || typeId < 0)
-            return false;
-        BlockData data = blockId[typeId];
+    public static final boolean isSolid(final Material type) {
+        BlockData data = blockId.get(type);
         if (data == null)
             return false;
         return data.solid;
@@ -581,15 +458,12 @@ public final class BlockData {
 
     /**
      * Returns true if the given block type can be drilled.
-     * 
-     * @param typeId
-     *            The block id to check
+     *
+     * @param type The block type to check
      * @return True if the block type can be drilled
      */
-    public static final boolean isDrillable(final int typeId) {
-        if (typeId >= blockId.length || typeId < 0)
-            return false;
-        BlockData data = blockId[typeId];
+    public static final boolean isDrillable(final Material type) {
+        BlockData data = blockId.get(type);
         if (data == null)
             return false;
         return data.drillable;
@@ -597,15 +471,12 @@ public final class BlockData {
 
     /**
      * Returns the drill time (in server ticks) for the given block type
-     * 
-     * @param typeId
-     *            The block id to check
+     *
+     * @param type The block type to check
      * @return The drill time in server ticks
      */
-    public static final int getDrillTime(final int typeId) {
-        if (typeId >= blockId.length || typeId < 0)
-            return breakTimeInstant.time;
-        BlockData data = blockId[typeId];
+    public static final int getDrillTime(final Material type) {
+        BlockData data = blockId.get(type);
         if (data == null)
             return breakTimeInstant.time;
         return data.drillTime.time;
@@ -613,15 +484,12 @@ public final class BlockData {
 
     /**
      * Returns true if the given block type has an inventory.
-     * 
-     * @param typeId
-     *            The block id to check
+     *
+     * @param type The block type to check
      * @return True if the block type has an inventory.
      */
-    public static final boolean hasInventory(final int typeId) {
-        if (typeId >= blockId.length || typeId < 0)
-            return false;
-        BlockData data = blockId[typeId];
+    public static final boolean hasInventory(final Material type) {
+        BlockData data = blockId.get(type);
         if (data == null)
             return false;
         return data.hasInventory;
@@ -630,15 +498,12 @@ public final class BlockData {
     /**
      * Returns true if the given block type can only exist attached to another
      * block.
-     * 
-     * @param typeId
-     *            The block id to check
+     *
+     * @param type The block type to check
      * @return True if the block type is attached.
      */
-    public static final boolean isAttached(final int typeId) {
-        if (typeId >= blockId.length || typeId < 0)
-            return false;
-        BlockData data = blockId[typeId];
+    public static final boolean isAttached(final Material type) {
+        BlockData data = blockId.get(type);
         if (data == null)
             return false;
         return data.attached;

@@ -95,13 +95,13 @@ public class InventoryManager {
      * @param data
      * @return True if an item was found.
      */
-    public final boolean findItemTypeAndData(final int typeId, final byte data) {
+    public final boolean findItemTypeAndData(final Material type, final short data) {
         final ItemStack[] contents = inventory.getContents();
         for (index = 0; index < contents.length; index++) {
             final ItemStack c = contents[index];
             if (c == null)
                 continue;
-            if (c.getTypeId() == typeId && c.getDurability() == data)
+            if (c.getType() == type && c.getDurability() == data)
                 return true;
         }
         return false;

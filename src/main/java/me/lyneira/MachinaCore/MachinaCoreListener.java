@@ -22,14 +22,14 @@ import org.bukkit.inventory.ItemStack;
 public class MachinaCoreListener implements Listener {
 
     private final MachinaCore plugin;
-    private final int wrenchId;
-    private final int tinkerToolId;
+    private final Material wrenchId;
+    private final Material tinkerToolId;
 
     MachinaCoreListener(MachinaCore plugin) {
         this.plugin = plugin;
         MPConfig config = plugin.mpGetConfig();
-        wrenchId = config.getPathTypeId("machina-wrench", Material.WOOD_AXE.getId());
-        tinkerToolId = config.getPathTypeId("machina-tinkertool", Material.WOOD_HOE.getId());
+        wrenchId = config.getPathMaterial("machina-wrench", Material.WOODEN_AXE);
+        tinkerToolId = config.getPathMaterial("machina-tinkertool", Material.WOODEN_HOE);
         plugin.logInfo("Using id " + wrenchId + " as wrench tool.");
         plugin.logInfo("Using id " + tinkerToolId + " as tinkering tool.");
     }
@@ -39,7 +39,7 @@ public class MachinaCoreListener implements Listener {
         ItemStack item = event.getItem();
         if (item == null)
             return;
-        int typeId = item.getTypeId();
+        Material typeId = item.getType();
         ToolInteractResult result = ToolInteractResult.FAILURE;
         if (typeId == wrenchId) {
             // Call the wrench method

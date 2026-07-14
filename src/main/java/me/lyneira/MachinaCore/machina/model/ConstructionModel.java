@@ -7,7 +7,7 @@ import me.lyneira.util.collection.UniqueIdObjectIterator;
 
 import org.bukkit.World;
 import org.bukkit.block.Block;
-
+import org.bukkit.Material;
 /**
  * Tree structure used for detecting the blocks in a BlueprintModel and
  * performing extensions on the model. Intermediate step towards creation of a
@@ -47,22 +47,20 @@ public class ConstructionModel extends BlueprintModel {
         z = origin.z;
         return extendInternal(0, location);
     }
-
-    public int extend(BlockVector location, int[] types) {
+    public int extend(BlockVector location, Material[] types) {
         x = origin.x;
         y = origin.y;
         z = origin.z;
         return extendInternal(0, location, types);
     }
 
-    public int extend(BlockVector location, int typeId) {
+    public int extend(BlockVector location, Material typeId) {
         x = origin.x;
         y = origin.y;
         z = origin.z;
         return extendInternal(0, location, typeId);
     }
-
-    public int extend(BlockVector location, int typeId, short data) {
+    public int extend(BlockVector location, Material typeId, short data) {
         x = origin.x;
         y = origin.y;
         z = origin.z;
@@ -75,8 +73,7 @@ public class ConstructionModel extends BlueprintModel {
         determineOrigin(nodeId);
         return extendInternal(nodeId, location);
     }
-
-    public int extend(int nodeId, BlockVector location, int[] types) {
+    public int extend(int nodeId, BlockVector location, Material[] types) {
         if (!hasNode(nodeId))
             return -1;
         determineOrigin(nodeId);
@@ -84,15 +81,14 @@ public class ConstructionModel extends BlueprintModel {
         return extendInternal(nodeId, location, types);
     }
 
-    public int extend(int nodeId, BlockVector location, int typeId) {
+    public int extend(int nodeId, BlockVector location, Material typeId) {
         if (!hasNode(nodeId))
             return -1;
         determineOrigin(nodeId);
 
         return extendInternal(nodeId, location, typeId);
     }
-
-    public int extend(int nodeId, BlockVector location, int typeId, short data) {
+    public int extend(int nodeId, BlockVector location, Material typeId, short data) {
         if (!hasNode(nodeId))
             return -1;
         determineOrigin(nodeId);
@@ -136,7 +132,7 @@ public class ConstructionModel extends BlueprintModel {
             final MachinaBlock block = it.next();
             final BlockVector rotated = block.rotateYaw(rotation);
             final Block worldBlock = rotated.getBlock(world, x, y, z);
-            final int typeId = worldBlock.getTypeId();
+            final Material typeId = worldBlock.getType();
             if (typeId != block.typeId)
                 return false;
             final short data = worldBlock.getData();
@@ -151,7 +147,7 @@ public class ConstructionModel extends BlueprintModel {
 
     /**
      * Walk up the tree to determine the full origin and store it in x, y and z.
-     * 
+     *
      * @param nodeId
      *            The node from which to start.
      */
@@ -175,13 +171,13 @@ public class ConstructionModel extends BlueprintModel {
 
     private int extendInternal(int nodeId, BlockVector location) {
         final Block block = location.getBlock(world, x, y, z);
-        return addBlock(nodeId, new MachinaBlock(location.x, location.y, location.z, block.getTypeId(), block.getData()));
+        return addBlock(nodeId, new MachinaBlock(location.x, location.y, location.z, block.getType(), block.getData()));
     }
 
-    private int extendInternal(int nodeId, BlockVector location, int[] types) {
+    private int extendInternal(int nodeId, BlockVector location, Material[] types) {
         final Block block = location.getBlock(world, x, y, z);
-        final int blockType = block.getTypeId();
-        for (int i : types) {
+        final Material blockType = block.getType();
+        for (Material i : types) {
             if (i == blockType) {
                 return addBlock(nodeId, new MachinaBlock(location.x, location.y, location.z, i, block.getData()));
             }
@@ -189,17 +185,17 @@ public class ConstructionModel extends BlueprintModel {
         return -1;
     }
 
-    private int extendInternal(int nodeId, BlockVector location, int typeId) {
+    private int extendInternal(int nodeId, BlockVector location, Material typeId) {
         final Block block = location.getBlock(world, x, y, z);
-        if (block.getTypeId() == typeId) {
+        if (block.getType() == typeId) {
             return addBlock(nodeId, new MachinaBlock(location.x, location.y, location.z, typeId, block.getData()));
         }
         return -1;
     }
 
-    private int extendInternal(int nodeId, BlockVector location, int typeId, short data) {
+    private int extendInternal(int nodeId, BlockVector location, Material typeId, short data) {
         final Block block = location.getBlock(world, x, y, z);
-        if (block.getTypeId() == typeId) {
+        if (block.getType() == typeId) {
             if (data == -1) {
                 data = block.getData();
             } else if (block.getData() != data) {

@@ -4,7 +4,7 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * Utility functions for dealing with items.
- * 
+ *
  * @author Lyneira
  */
 public class ItemUtils {
@@ -17,13 +17,13 @@ public class ItemUtils {
      * <p>
      * Not safe to call with null items.
      * </p>
-     * 
+     *
      * @param item
      * @param other
      * @return True if the item stacks match, false otherwise.
      */
     public static final boolean itemEqualsTypeAndData(final ItemStack item, final ItemStack other) {
-        return item.getTypeId() == other.getTypeId() && item.getDurability() == other.getDurability();
+        return item.getType() == other.getType() && item.getDurability() == other.getDurability();
     }
 
     /**
@@ -31,7 +31,7 @@ public class ItemUtils {
      * <p>
      * This function is safe to call with null items.
      * </p>
-     * 
+     *
      * @param item
      * @param other
      * @return True if the item stacks are not null and match, false otherwise.
@@ -46,7 +46,7 @@ public class ItemUtils {
             return false;
         }
 
-        return item.getTypeId() == other.getTypeId() && item.getDurability() == other.getDurability();
+        return item.getType() == other.getType() && item.getDurability() == other.getDurability();
     }
 
     /**
@@ -55,13 +55,13 @@ public class ItemUtils {
      * <p>
      * Not safe to call with null items.
      * </p>
-     * 
+     *
      * @param ingredient
      * @param item
      * @return True if the item stacks match, false otherwise.
      */
     public static final boolean recipeIngredientEqualsTypeAndData(final ItemStack ingredient, final ItemStack item) {
-        if (ingredient.getTypeId() != item.getTypeId())
+        if (ingredient.getType() != item.getType())
             return false;
         final int recipeDurability = ingredient.getDurability();
         return recipeDurability == -1 || recipeDurability == item.getDurability();
@@ -73,7 +73,7 @@ public class ItemUtils {
      * <p>
      * This function is safe to call with null items.
      * </p>
-     * 
+     *
      * @param ingredient
      * @param item
      * @return True if the item stacks match, false otherwise.
@@ -88,7 +88,7 @@ public class ItemUtils {
             return false;
         }
 
-        if (ingredient.getTypeId() != item.getTypeId())
+        if (ingredient.getType() != item.getType())
             return false;
         final int recipeDurability = ingredient.getDurability();
         return recipeDurability == -1 || recipeDurability == item.getDurability();
