@@ -1,0 +1,6 @@
+name: MachinaCore
+version: '1.0'
+description: A framework for lever-activated machines made out of blocks.
+author: Lyneira Port by Carlos
+main: me.lyneira.MachinaCore.MachinaCore
+api-version: '1.21'
